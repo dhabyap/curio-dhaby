@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Syne", "Space Grotesk", sans-serif;
+  --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: #F4F1EA;
+  --color-surface: #FFFFFF;
+  --color-ink: #111111;
+  --color-lime: #CCFF00;
+  --color-orange: #FF4D1A;
+  --color-cobalt: #2D5BFF;
+  --color-yellow: #FFE14D;
+}
+
+:root {
+  --bg-paper: #F4F1EA;
+  --bg-card: #FFFFFF;
+  --ink: #111111;
+  --ink-soft: #3D3D3D;
+  --acid-lime: #CCFF00;
+  --signal-orange: #FF4D1A;
+  --cobalt: #2D5BFF;
+  --sticker-yellow: #FFE14D;
+  --border-w: 2.5px;
+  --shadow-sm: 4px 4px 0px #111111;
+  --shadow-md: 6px 6px 0px #111111;
+  --shadow-lg: 10px 10px 0px #111111;
+  --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+}

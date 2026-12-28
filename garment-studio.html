@@ -1,0 +1,2899 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GarmentBuilder — 2D Pattern to 3D Mockup Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&family=Pacifico&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #0d0e11;
+      --bg-panel: #15171c;
+      --bg-elevated: #1c1f26;
+      --bg-input: #101216;
+      --border: #262a34;
+      --border-strong: #373d4c;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #e14d43;
+      --accent-hover: #f05d53;
+      --accent-soft: rgba(225, 77, 67, 0.16);
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Top Header */
+    .topbar {
+      height: 52px;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #6b1d26, #c83e4d);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 8px rgba(200, 62, 77, 0.35);
+    }
+
+    .brand span.sub {
+      font-weight: 500;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    .top-center {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, select, input[type="text"], input[type="number"] {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text-main);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #242833;
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #ff9c95;
+    }
+
+    .btn.sm {
+      height: 28px;
+      padding: 0 9px;
+      font-size: 11px;
+    }
+
+    .btn.icon-only {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+    }
+
+    /* Main Split Workspace */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(340px, 46%) 1fr;
+    }
+
+    /* 3D Viewport Panel */
+    .viewer-pane {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 42%, #2a181b 0%, #141216 55%, #0b0b0e 100%);
+      border-right: 1px solid var(--border);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .viewer-pane.studio-light {
+      background: radial-gradient(circle at 50% 38%, #f8f9fa 0%, #eff0f2 55%, #e3e5e8 100%);
+    }
+
+    .viewer-pane.studio-light .viewer-badge {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: rgba(0, 0, 0, 0.08);
+      color: #1f2937;
+    }
+
+    .viewer-pane.studio-light .viewer-hint {
+      color: rgba(17, 24, 39, 0.55);
+    }
+
+    .viewer-pane.studio-light .viewer-controls {
+      background: rgba(255, 255, 255, 0.86);
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .viewer-pane.studio-light .viewer-controls .btn {
+      color: #374151;
+    }
+
+    .viewer-pane.studio-light .viewer-controls .btn:hover {
+      background: rgba(0, 0, 0, 0.06);
+      color: #111827;
+    }
+
+    .viewer-pane.studio-light .viewer-controls .btn.active {
+      background: rgba(225, 77, 67, 0.14);
+      border-color: rgba(225, 77, 67, 0.55);
+      color: #b91c1c;
+    }
+
+    .drop-overlay {
+      position: absolute;
+      inset: 12px;
+      border-radius: 12px;
+      border: 2px dashed var(--accent);
+      background: rgba(15, 16, 20, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #fff;
+      font-weight: 600;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .drop-overlay.show {
+      display: flex;
+    }
+
+    .glb-chip {
+      position: absolute;
+      top: 46px;
+      left: 12px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(15, 16, 20, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      color: #e5e7eb;
+      backdrop-filter: blur(8px);
+      max-width: calc(100% - 24px);
+    }
+
+    .viewer-pane.studio-light .glb-chip {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(0, 0, 0, 0.1);
+      color: #1f2937;
+    }
+
+    .glb-chip.show {
+      display: flex;
+    }
+
+    .glb-chip select {
+      height: 22px;
+      font-size: 11px;
+      padding: 0 4px;
+      max-width: 140px;
+    }
+
+    .glb-chip button {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 0 3px;
+    }
+
+    #viewer3d {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #viewer3d:active {
+      cursor: grabbing;
+    }
+
+    .viewer-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: rgba(15, 16, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      font-size: 11px;
+      color: #e5e7eb;
+      pointer-events: none;
+    }
+
+    .viewer-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .viewer-controls {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 10px;
+      background: rgba(15, 16, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      max-width: calc(100% - 24px);
+      overflow-x: auto;
+    }
+
+    .viewer-controls .btn {
+      background: transparent;
+      border-color: transparent;
+      height: 27px;
+      padding: 0 9px;
+      font-size: 11px;
+      color: #d1d5db;
+    }
+
+    .viewer-controls .btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .viewer-controls .btn.active {
+      background: rgba(225, 77, 67, 0.25);
+      border-color: rgba(225, 77, 67, 0.6);
+      color: #fff;
+    }
+
+    .viewer-hint {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+      text-align: right;
+    }
+
+    .offline-msg {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px;
+      text-align: center;
+      color: var(--text-muted);
+      background: rgba(13, 14, 17, 0.9);
+    }
+
+    /* 2D Editor Pane */
+    .editor-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--bg-app);
+    }
+
+    .editor-main {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      position: relative;
+    }
+
+    /* Slim Left Tool Rail */
+    .tool-rail {
+      width: 50px;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+      gap: 6px;
+    }
+
+    .rail-sep {
+      width: 24px;
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    .tool-rail .btn.icon-only {
+      position: relative;
+    }
+
+    .unit-toggle {
+      margin-top: auto;
+      font-size: 10px;
+      font-weight: 600;
+      width: 34px;
+      height: 26px;
+      padding: 0;
+    }
+
+    /* Pattern Canvas Container */
+    .canvas-stage {
+      flex: 1;
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      background:
+        radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.06) 1px, transparent 0) 0 0 / 22px 22px,
+        #111318;
+      overflow: hidden;
+    }
+
+    #editorCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .stage-status {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(15, 17, 22, 0.8);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .stage-status strong {
+      color: var(--text-main);
+    }
+
+    /* Bottom Inspector Bar */
+    .inspector {
+      min-height: 92px;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .insp-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .insp-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .insp-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.1s;
+    }
+
+    .swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .swatch.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 1px #000 inset;
+    }
+
+    input[type="color"] {
+      width: 28px;
+      height: 26px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: transparent;
+      cursor: pointer;
+      padding: 1px;
+    }
+
+    input[type="text"], select {
+      height: 28px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 8px;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      width: 92px;
+      cursor: pointer;
+    }
+
+    .val-pill {
+      font-size: 11px;
+      color: var(--text-muted);
+      min-width: 34px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .insp-divider {
+      width: 1px;
+      height: 36px;
+      background: var(--border);
+    }
+
+    .empty-hint {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .toggle-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12px;
+      color: var(--text-main);
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .toggle-check input {
+      accent-color: var(--accent);
+    }
+
+    /* Shape Menu Popover */
+    .shape-popover {
+      position: absolute;
+      left: 56px;
+      top: 96px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px;
+      display: none;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      z-index: 20;
+    }
+
+    .shape-popover.open {
+      display: grid;
+    }
+
+    /* Responsive Mobile/Narrow */
+    @media (max-width: 1180px) {
+      .brand span.sub {
+        display: none;
+      }
+      .topbar {
+        gap: 8px;
+        padding: 0 10px;
+      }
+      .top-actions .btn, .top-center .btn {
+        padding: 0 8px;
+        font-size: 11px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: 44% 56%;
+      }
+      .viewer-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand span.sub, .viewer-hint {
+        display: none;
+      }
+      .top-center {
+        display: none;
+      }
+    }
+  </style>
+
+  <!-- Three.js ESM Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
+          </svg>
+        </div>
+        GarmentBuilder <span class="sub">2D → 3D Prototype</span>
+      </div>
+
+      <div class="top-center">
+        <span style="font-size:11px;color:var(--text-muted);">Size:</span>
+        <select id="selGarmentSize" title="Pilih ukuran pola standar" style="height:28px;font-weight:600;padding:0 6px;white-space:nowrap;">
+          <option value="S">S</option>
+          <option value="M">M</option>
+          <option value="L" selected>L</option>
+          <option value="XL">XL</option>
+          <option value="XXL">XXL</option>
+        </select>
+        <button class="btn sm active" id="presetDomenica">Domenica</button>
+        <button class="btn sm" id="presetBlank">Blank</button>
+        <button class="btn sm" id="presetMidnight">Midnight</button>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn sm" id="btnLoadGLB" title="Import model 3D (.glb / .gltf) untuk hasil fotorealistis">Load .GLB</button>
+        <input type="file" id="glbUpload" accept=".glb,.gltf" hidden />
+        <button class="btn sm" id="btnExportPattern" title="Download pola 2D (PNG)">Export Pola</button>
+        <button class="btn sm primary" id="btnExport3D" title="Download screenshot mockup 3D (PNG)">Export 3D PNG</button>
+      </div>
+    </header>
+
+    <!-- MAIN SPLIT WORKSPACE -->
+    <main class="workspace">
+      <!-- 3D PREVIEW -->
+      <section class="viewer-pane studio-light" id="viewerPane">
+        <canvas id="viewer3d"></canvas>
+        <div class="viewer-badge"><span class="dot"></span> Live 3D Mockup</div>
+        <div class="viewer-hint">Drag: Putar · Scroll: Zoom · Drop .GLB</div>
+
+        <div class="glb-chip" id="glbChip">
+          <span id="glbFileName">model.glb</span>
+          <select id="glbMeshTarget" title="Pilih bagian mesh yang ditempel pola 2D">
+            <option value="__all__">Semua Mesh</option>
+          </select>
+          <button id="btnResetModel" title="Kembali ke model bawaan">✕</button>
+        </div>
+
+        <div class="drop-overlay" id="dropOverlay">
+          <div style="font-size:15px;">Lepas file .GLB / .GLTF di sini</div>
+          <div style="font-size:11px;font-weight:400;opacity:0.8;">Pola 2D akan otomatis ditempel sebagai tekstur real-time</div>
+        </div>
+
+        <div class="viewer-controls">
+          <button class="btn" data-cam="front">Front</button>
+          <button class="btn active" data-cam="back">Back</button>
+          <button class="btn" data-cam="left">L. Sleeve</button>
+          <button class="btn" data-cam="right">R. Sleeve</button>
+          <button class="btn" id="btnAutoRotate">Auto-Rotate</button>
+          <button class="btn active" id="btnStudioTheme" title="Ganti background Studio Terang / Gelap">Studio</button>
+        </div>
+
+        <div class="offline-msg" id="offlineMsg">
+          <strong>Preview 3D butuh koneksi internet</strong>
+          <span>File ini memuat library <code>Three.js</code> dari CDN. Editor pola 2D tetap bisa digunakan sepenuhnya secara offline.</span>
+        </div>
+      </section>
+
+      <!-- 2D PATTERN EDITOR -->
+      <section class="editor-pane">
+        <div class="editor-main">
+          <!-- Left Tool Rail -->
+          <aside class="tool-rail">
+            <button class="btn icon-only" id="btnAddText" title="Tambah Teks (T)">
+              <strong style="font-family:Georgia,serif;font-size:15px;">T</strong>
+            </button>
+            <button class="btn icon-only" id="btnAddImage" title="Upload Gambar / Logo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>
+              </svg>
+            </button>
+            <button class="btn icon-only" id="btnShapeMenu" title="Tambah Bentuk / Stiker">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+              </svg>
+            </button>
+            <input type="file" id="fileUpload" accept="image/*" hidden />
+
+            <div class="rail-sep"></div>
+
+            <button class="btn icon-only" id="btnDuplicate" title="Duplikat Elemen">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+              </svg>
+            </button>
+            <button class="btn icon-only" id="btnDelete" title="Hapus Elemen (Delete)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+              </svg>
+            </button>
+
+            <button class="btn unit-toggle" id="btnUnitToggle" title="Ganti satuan cm / in">cm</button>
+          </aside>
+
+          <!-- Shape Picker Popover -->
+          <div class="shape-popover" id="shapePopover">
+            <button class="btn sm" data-shape="pizza">Pizza Slice</button>
+            <button class="btn sm" data-shape="star">Star</button>
+            <button class="btn sm" data-shape="circle">Circle</button>
+            <button class="btn sm" data-shape="rect">Stripe / Bar</button>
+          </div>
+
+          <!-- Interactive 2D Sewing Pattern Stage -->
+          <div class="canvas-stage" id="canvasStage">
+            <canvas id="editorCanvas"></canvas>
+            <div class="stage-status" id="stageStatus">
+              <span>Klik panel untuk ganti warna · Drag teks/logo untuk pindahkan</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Inspector Bar -->
+        <footer class="inspector" id="inspector">
+          <!-- Populated dynamically by JS -->
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    // =========================================================================
+    // 1. CONSTANTS & SEWING PATTERN ATLAS LAYOUT (2048 x 1024)
+    // =========================================================================
+    const ATLAS_W = 2048;
+    const ATLAS_H = 1024;
+    const PX_PER_CM = 14.2; // Visual scale readout for pattern dimensions
+
+    const SIZE_SPECS = {
+      S:   { front: '50 × 66', back: '50 × 66', sleeve: '35 × 59', neck: '45 × 3.5', cuff: '20 × 6', hem: '48 × 5', scaleX: 0.94, scaleY: 0.95 },
+      M:   { front: '52 × 68', back: '52 × 68', sleeve: '36 × 60', neck: '46 × 3.5', cuff: '21 × 6', hem: '50 × 5', scaleX: 0.97, scaleY: 0.98 },
+      L:   { front: '54 × 70', back: '54 × 70', sleeve: '38 × 62', neck: '48 × 3.5', cuff: '22 × 6', hem: '54 × 5', scaleX: 1.00, scaleY: 1.00 },
+      XL:  { front: '57 × 73', back: '57 × 73', sleeve: '40 × 64', neck: '50 × 3.5', cuff: '23 × 6', hem: '57 × 5', scaleX: 1.04, scaleY: 1.03 },
+      XXL: { front: '60 × 76', back: '60 × 76', sleeve: '42 × 66', neck: '52 × 3.5', cuff: '24 × 6', hem: '60 × 5', scaleX: 1.08, scaleY: 1.06 },
+    };
+
+    const PANELS = [
+      { id: 'front',       label: 'Front · Depan',     x: 64,   y: 64,  w: 560, h: 720, type: 'torsoFront', cm: '54 × 70' },
+      { id: 'back',        label: 'Back · Belakang',   x: 688,  y: 64,  w: 560, h: 720, type: 'torsoBack',  cm: '54 × 70' },
+      { id: 'sleeveLeft',  label: 'Sleeve · Kiri',     x: 1320, y: 64,  w: 320, h: 660, type: 'sleeve',     cm: '38 × 62' },
+      { id: 'sleeveRight', label: 'Sleeve · Kanan',    x: 1680, y: 64,  w: 320, h: 660, type: 'sleeve',     cm: '38 × 62' },
+      { id: 'neck',        label: 'Neck Rib · Kerah',  x: 64,   y: 848, w: 560, h: 112, type: 'rib',        cm: '48 × 3.5' },
+      { id: 'cuffs',       label: 'Cuffs · Manset',    x: 688,  y: 848, w: 560, h: 112, type: 'cuff',       cm: '22 × 6' },
+      { id: 'hem',         label: 'Bottom Hem · Rib',  x: 1320, y: 848, w: 680, h: 112, type: 'rib',        cm: '54 × 5' },
+    ];
+
+    const SWATCHES = ['#efe7d6', '#ffffff', '#6b1d26', '#1c2331', '#141416', '#2e4a3d', '#c8553d', '#d9a441', '#3b5998'];
+
+    const FONTS = [
+      { label: 'Pacifico (Cursive)', value: "'Pacifico', Georgia, cursive" },
+      { label: 'Oswald (Bold Sans)', value: "'Oswald', Impact, sans-serif" },
+      { label: 'Inter (Modern)',     value: "'Inter', sans-serif" },
+      { label: 'Georgia (Serif)',    value: "Georgia, serif" },
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PRESETS
+    // =========================================================================
+    let state = {
+      unit: 'cm',
+      garmentSize: 'L',
+      selectedPanelId: 'back',
+      selectedItemId: null,
+      stripedCuffs: true,
+      stripeColor: '#efe7d6',
+      colors: {
+        front: '#efe7d6',
+        back: '#efe7d6',
+        sleeveLeft: '#6b1d26',
+        sleeveRight: '#6b1d26',
+        neck: '#6b1d26',
+        cuffs: '#6b1d26',
+        hem: '#efe7d6',
+      },
+      items: [],
+    };
+
+    let uidCounter = 1;
+    const nextId = () => `el_${uidCounter++}`;
+    const imageCache = new Map();
+
+    function makeDomenicaPreset() {
+      state.selectedPanelId = 'back';
+      state.selectedItemId = null;
+      state.stripedCuffs = true;
+      state.stripeColor = '#efe7d6';
+      state.colors = {
+        front: '#efe7d6',
+        back: '#efe7d6',
+        sleeveLeft: '#6b1d26',
+        sleeveRight: '#6b1d26',
+        neck: '#6b1d26',
+        cuffs: '#6b1d26',
+        hem: '#efe7d6',
+      };
+      state.items = [
+        // Back panel hero logo + swoosh
+        {
+          id: nextId(),
+          panelId: 'back',
+          kind: 'swoosh',
+          x: 280, y: 274,
+          w: 380, h: 96,
+          rotation: -12,
+          color: '#6b1d26',
+          opacity: 1,
+        },
+        {
+          id: nextId(),
+          panelId: 'back',
+          kind: 'text',
+          text: 'Domenica',
+          font: "'Pacifico', Georgia, cursive",
+          fontSize: 90,
+          x: 280, y: 202,
+          rotation: -10,
+          color: '#6b1d26',
+          opacity: 1,
+        },
+        {
+          id: nextId(),
+          panelId: 'back',
+          kind: 'text',
+          text: 'PIZZA CLUB · EST. 2026',
+          font: "'Oswald', Impact, sans-serif",
+          fontSize: 25,
+          x: 300, y: 318,
+          rotation: -10,
+          color: '#6b1d26',
+          opacity: 0.9,
+        },
+        {
+          id: nextId(),
+          panelId: 'back',
+          kind: 'pizza',
+          x: 280, y: 455,
+          w: 155, h: 155,
+          rotation: 12,
+          color: '#d9a441',
+          opacity: 1,
+        },
+        // Front chest small pizza emblem + text
+        {
+          id: nextId(),
+          panelId: 'front',
+          kind: 'pizza',
+          x: 375, y: 220,
+          w: 74, h: 74,
+          rotation: -10,
+          color: '#d9a441',
+          opacity: 1,
+        },
+        {
+          id: nextId(),
+          panelId: 'front',
+          kind: 'text',
+          text: 'DOMENICA',
+          font: "'Oswald', Impact, sans-serif",
+          fontSize: 22,
+          x: 375, y: 274,
+          rotation: 0,
+          color: '#6b1d26',
+          opacity: 1,
+        },
+        // Sleeves vertical lettering
+        {
+          id: nextId(),
+          panelId: 'sleeveLeft',
+          kind: 'text',
+          text: 'EXTRA',
+          font: "'Oswald', Impact, sans-serif",
+          fontSize: 82,
+          x: 160, y: 310,
+          rotation: 90,
+          color: '#efe7d6',
+          opacity: 1,
+        },
+        {
+          id: nextId(),
+          panelId: 'sleeveRight',
+          kind: 'text',
+          text: 'CHEESE',
+          font: "'Oswald', Impact, sans-serif",
+          fontSize: 78,
+          x: 160, y: 310,
+          rotation: -90,
+          color: '#efe7d6',
+          opacity: 1,
+        },
+      ];
+      state.selectedItemId = state.items[1].id;
+    }
+
+    function makeBlankPreset() {
+      state.selectedPanelId = 'front';
+      state.selectedItemId = null;
+      state.stripedCuffs = false;
+      state.colors = {
+        front: '#efe7d6',
+        back: '#efe7d6',
+        sleeveLeft: '#efe7d6',
+        sleeveRight: '#efe7d6',
+        neck: '#e4dac5',
+        cuffs: '#e4dac5',
+        hem: '#e4dac5',
+      };
+      state.items = [];
+    }
+
+    function makeMidnightPreset() {
+      state.selectedPanelId = 'back';
+      state.selectedItemId = null;
+      state.stripedCuffs = true;
+      state.stripeColor = '#d9a441';
+      state.colors = {
+        front: '#141416',
+        back: '#141416',
+        sleeveLeft: '#1c2331',
+        sleeveRight: '#1c2331',
+        neck: '#d9a441',
+        cuffs: '#1c2331',
+        hem: '#141416',
+      };
+      state.items = [
+        {
+          id: nextId(),
+          panelId: 'back',
+          kind: 'text',
+          text: 'MIDNIGHT',
+          font: "'Oswald', Impact, sans-serif",
+          fontSize: 96,
+          x: 280, y: 240,
+          rotation: 0,
+          color: '#d9a441',
+          opacity: 1,
+        },
+        {
+          id: nextId(),
+          panelId: 'back',
+          kind: 'star',
+          x: 280, y: 375,
+          w: 110, h: 110,
+          rotation: 0,
+          color: '#efe7d6',
+          opacity: 0.95,
+        },
+        {
+          id: nextId(),
+          panelId: 'front',
+          kind: 'text',
+          text: 'CLUB 01',
+          font: "'Oswald', Impact, sans-serif",
+          fontSize: 38,
+          x: 370, y: 225,
+          rotation: 0,
+          color: '#d9a441',
+          opacity: 1,
+        },
+        {
+          id: nextId(),
+          panelId: 'sleeveLeft',
+          kind: 'text',
+          text: 'STUDIO',
+          font: "'Oswald', Impact, sans-serif",
+          fontSize: 72,
+          x: 160, y: 300,
+          rotation: 90,
+          color: '#d9a441',
+          opacity: 1,
+        },
+        {
+          id: nextId(),
+          panelId: 'sleeveRight',
+          kind: 'text',
+          text: '2026',
+          font: "'Oswald', Impact, sans-serif",
+          fontSize: 78,
+          x: 160, y: 300,
+          rotation: -90,
+          color: '#efe7d6',
+          opacity: 1,
+        },
+      ];
+      state.selectedItemId = state.items[0].id;
+    }
+
+    // =========================================================================
+    // 3. PATTERN SHAPE PATHS (for crisp sewing-pattern silhouettes)
+    // =========================================================================
+    function tracePanelPath(ctx, p) {
+      const { x, y, w, h, type } = p;
+      ctx.beginPath();
+      if (type === 'torsoFront' || type === 'torsoBack') {
+        const neckDrop = type === 'torsoFront' ? h * 0.115 : h * 0.048;
+        const neckHalf = w * 0.185;
+        const shoulderY = y + h * 0.045;
+        const armholeBottom = y + h * 0.34;
+        const sideInset = w * 0.125;
+        const waistInset = w * 0.14;
+
+        ctx.moveTo(x + w * 0.5 - neckHalf, y + h * 0.008);
+        // Neckline scoop
+        ctx.quadraticCurveTo(x + w * 0.5, y + neckDrop, x + w * 0.5 + neckHalf, y + h * 0.008);
+        // Right shoulder slope
+        ctx.lineTo(x + w - sideInset * 0.35, shoulderY);
+        // Right armhole curve
+        ctx.bezierCurveTo(
+          x + w - sideInset * 0.1, y + h * 0.16,
+          x + w - sideInset * 0.9, y + h * 0.25,
+          x + w - sideInset * 0.25, armholeBottom
+        );
+        // Right side seam to hem
+        ctx.quadraticCurveTo(x + w - waistInset * 0.45, y + h * 0.65, x + w - sideInset * 0.2, y + h);
+        // Bottom hem
+        ctx.lineTo(x + sideInset * 0.2, y + h);
+        // Left side seam up
+        ctx.quadraticCurveTo(x + waistInset * 0.45, y + h * 0.65, x + sideInset * 0.25, armholeBottom);
+        // Left armhole curve
+        ctx.bezierCurveTo(
+          x + sideInset * 0.9, y + h * 0.25,
+          x + sideInset * 0.1, y + h * 0.16,
+          x + sideInset * 0.35, shoulderY
+        );
+        ctx.closePath();
+      } else if (type === 'sleeve') {
+        const capDrop = h * 0.18;
+        ctx.moveTo(x + w * 0.5, y);
+        ctx.bezierCurveTo(x + w * 0.78, y, x + w * 0.98, y + capDrop * 0.65, x + w, y + capDrop);
+        ctx.lineTo(x + w * 0.80, y + h);
+        ctx.lineTo(x + w * 0.20, y + h);
+        ctx.lineTo(x, y + capDrop);
+        ctx.bezierCurveTo(x + w * 0.02, y + capDrop * 0.65, x + w * 0.22, y, x + w * 0.5, y);
+        ctx.closePath();
+      } else {
+        // Rib / Cuff / Hem rectangle with tiny rounded corners
+        const r = 8;
+        ctx.roundRect(x, y, w, h, r);
+      }
+    }
+
+    // =========================================================================
+    // 4. OFFSCREEN HIGH-RES ATLAS CANVAS (DRIVES 3D TEXTURE)
+    // =========================================================================
+    const atlasCanvas = document.createElement('canvas');
+    atlasCanvas.width = ATLAS_W;
+    atlasCanvas.height = ATLAS_H;
+    const actx = atlasCanvas.getContext('2d');
+
+    function measureItemBox(item, ctx) {
+      if (item.kind === 'text') {
+        ctx.save();
+        ctx.font = `700 ${item.fontSize}px ${item.font}`;
+        const m = ctx.measureText(item.text || ' ');
+        ctx.restore();
+        return { w: Math.max(40, m.width + 18), h: Math.max(26, item.fontSize * 1.18) };
+      }
+      return { w: item.w || 100, h: item.h || 100 };
+    }
+
+    function drawPizzaIcon(ctx, w, h) {
+      const s = Math.min(w, h) * 0.5;
+      ctx.save();
+      // Outer crust triangle
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.92);
+      ctx.quadraticCurveTo(s * 0.82, s * 0.52, s * 0.72, s * 0.72);
+      ctx.quadraticCurveTo(0, s * 0.96, -s * 0.72, s * 0.72);
+      ctx.quadraticCurveTo(-s * 0.82, s * 0.52, 0, -s * 0.92);
+      ctx.closePath();
+      ctx.fillStyle = '#c88d3a';
+      ctx.fill();
+      ctx.lineWidth = Math.max(2, s * 0.06);
+      ctx.strokeStyle = '#5c1820';
+      ctx.stroke();
+
+      // Melted cheese inner slice
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.76);
+      ctx.quadraticCurveTo(s * 0.66, s * 0.38, s * 0.58, s * 0.52);
+      ctx.quadraticCurveTo(0, s * 0.72, -s * 0.58, s * 0.52);
+      ctx.quadraticCurveTo(-s * 0.66, s * 0.38, 0, -s * 0.76);
+      ctx.closePath();
+      ctx.fillStyle = '#f2c14e';
+      ctx.fill();
+
+      // Pepperoni slices
+      const peps = [
+        { x: 0, y: -s * 0.14, r: s * 0.15 },
+        { x: -s * 0.25, y: s * 0.26, r: s * 0.14 },
+        { x: s * 0.25, y: s * 0.24, r: s * 0.14 },
+        { x: 0.02 * s, y: s * 0.42, r: s * 0.10 },
+      ];
+      ctx.fillStyle = '#a4232d';
+      peps.forEach((p) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Basil leaves
+      ctx.fillStyle = '#2d6a4f';
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.16, -s * 0.02, s * 0.09, s * 0.045, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(s * 0.21, s * 0.01, s * 0.08, s * 0.04, 0.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSwoosh(ctx, w, h, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.48, h * 0.06);
+      ctx.quadraticCurveTo(-w * 0.05, -h * 0.46, w * 0.49, -h * 0.26);
+      ctx.lineTo(w * 0.45, -h * 0.04);
+      ctx.quadraticCurveTo(-w * 0.05, -h * 0.18, -w * 0.48, h * 0.34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawStar(ctx, w, h, color) {
+      const outer = Math.min(w, h) * 0.48;
+      const inner = outer * 0.42;
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outer : inner;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawItem(ctx, item, panelOffsetX, panelOffsetY) {
+      ctx.save();
+      ctx.globalAlpha = item.opacity ?? 1;
+      ctx.translate(panelOffsetX + item.x, panelOffsetY + item.y);
+      ctx.rotate(((item.rotation || 0) * Math.PI) / 180);
+
+      if (item.kind === 'text') {
+        ctx.font = `700 ${item.fontSize}px ${item.font}`;
+        ctx.fillStyle = item.color || '#111111';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.text || '', 0, 0);
+      } else if (item.kind === 'pizza') {
+        drawPizzaIcon(ctx, item.w, item.h);
+      } else if (item.kind === 'swoosh') {
+        drawSwoosh(ctx, item.w, item.h, item.color || '#6b1d26');
+      } else if (item.kind === 'star') {
+        drawStar(ctx, item.w, item.h, item.color || '#d9a441');
+      } else if (item.kind === 'circle') {
+        ctx.fillStyle = item.color || '#e14d43';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, item.w * 0.48, item.h * 0.48, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (item.kind === 'rect') {
+        ctx.fillStyle = item.color || '#e14d43';
+        ctx.fillRect(-item.w * 0.5, -item.h * 0.5, item.w, item.h);
+      } else if (item.kind === 'image') {
+        const img = imageCache.get(item.src);
+        if (img && img.complete) {
+          ctx.drawImage(img, -item.w * 0.5, -item.h * 0.5, item.w, item.h);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawFabricShadingAndSeams(ctx, p, isRib) {
+      const { x, y, w, h, type } = p;
+      ctx.save();
+
+      // 1. Subtle woven micro-grain so flat colors feel tactile
+      if (weaveOverlayPattern) {
+        ctx.globalAlpha = isRib ? 0.18 : 0.11;
+        ctx.fillStyle = weaveOverlayPattern;
+        ctx.fillRect(x, y, w, h);
+      }
+
+      // 2. Soft ambient occlusion & weight/fold shading per panel
+      if (type === 'torsoFront' || type === 'torsoBack') {
+        // Side seam curvature AO (left & right edges)
+        const sideL = ctx.createLinearGradient(x, 0, x + w * 0.22, 0);
+        sideL.addColorStop(0, 'rgba(0,0,0,0.22)');
+        sideL.addColorStop(0.45, 'rgba(0,0,0,0.06)');
+        sideL.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = sideL;
+        ctx.fillRect(x, y, w * 0.22, h);
+
+        const sideR = ctx.createLinearGradient(x + w, 0, x + w * 0.78, 0);
+        sideR.addColorStop(0, 'rgba(0,0,0,0.22)');
+        sideR.addColorStop(0.45, 'rgba(0,0,0,0.06)');
+        sideR.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sideR;
+        ctx.fillRect(x + w * 0.78, y, w * 0.22, h);
+
+        // Top shoulder highlight & bottom hem shadow (gravity)
+        const vert = ctx.createLinearGradient(0, y, 0, y + h);
+        vert.addColorStop(0, 'rgba(255,255,255,0.09)');
+        vert.addColorStop(0.18, 'rgba(255,255,255,0.02)');
+        vert.addColorStop(0.75, 'rgba(0,0,0,0.03)');
+        vert.addColorStop(1, 'rgba(0,0,0,0.22)');
+        ctx.fillStyle = vert;
+        ctx.fillRect(x, y, w, h);
+
+        // Subtle vertical drape folds near lower torso
+        const foldCenters = [0.22, 0.41, 0.59, 0.78];
+        foldCenters.forEach((fc, idx) => {
+          const fx = x + w * fc;
+          const fw = w * 0.095;
+          const fg = ctx.createLinearGradient(fx - fw, 0, fx + fw, 0);
+          const strength = idx % 2 === 0 ? 0.075 : 0.055;
+          fg.addColorStop(0, 'rgba(0,0,0,0)');
+          fg.addColorStop(0.42, `rgba(0,0,0,${strength})`);
+          fg.addColorStop(0.62, 'rgba(255,255,255,0.045)');
+          fg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = fg;
+          ctx.fillRect(fx - fw, y + h * 0.28, fw * 2, h * 0.72);
+        });
+
+        // Double-needle stitching along hem, armhole edges, and collar seam
+        ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        // Bottom hem double stitch
+        ctx.moveTo(x + 12, y + h - 18);
+        ctx.lineTo(x + w - 12, y + h - 18);
+        ctx.moveTo(x + 12, y + h - 26);
+        ctx.lineTo(x + w - 12, y + h - 26);
+        // Subtle collar edge stitch
+        ctx.moveTo(x + w * 0.30, y + 18);
+        ctx.quadraticCurveTo(x + w * 0.5, y + (type === 'torsoFront' ? 76 : 38), x + w * 0.70, y + 18);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Diagonal underarm drape tension creases (huge realism cue!)
+        const creaseL = ctx.createRadialGradient(x + w * 0.14, y + h * 0.30, 8, x + w * 0.28, y + h * 0.42, w * 0.26);
+        creaseL.addColorStop(0, 'rgba(0,0,0,0.16)');
+        creaseL.addColorStop(0.55, 'rgba(0,0,0,0.04)');
+        creaseL.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = creaseL;
+        ctx.fillRect(x, y + h * 0.16, w * 0.45, h * 0.42);
+
+        const creaseR = ctx.createRadialGradient(x + w * 0.86, y + h * 0.30, 8, x + w * 0.72, y + h * 0.42, w * 0.26);
+        creaseR.addColorStop(0, 'rgba(0,0,0,0.16)');
+        creaseR.addColorStop(0.55, 'rgba(0,0,0,0.04)');
+        creaseR.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = creaseR;
+        ctx.fillRect(x + w * 0.55, y + h * 0.16, w * 0.45, h * 0.42);
+
+        // Soft shadow right under the collar band (fills panel height so no hard edge line)
+        const neckAO = ctx.createRadialGradient(x + w * 0.5, y + (type === 'torsoFront' ? 28 : 12), w * 0.06, x + w * 0.5, y + (type === 'torsoFront' ? 42 : 20), w * 0.24);
+        neckAO.addColorStop(0, 'rgba(0,0,0,0.14)');
+        neckAO.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = neckAO;
+        ctx.fillRect(x, y, w, h);
+
+        // Back inner collar woven size label hint (only on 2D Back reference / subtle detail)
+        if (type === 'torsoBack') {
+          ctx.fillStyle = 'rgba(0,0,0,0.06)';
+          ctx.fillRect(x + w * 0.455, y + 36, w * 0.09, 28);
+        }
+      } else if (type === 'sleeve') {
+        // Sleeve crease AO at shoulder cap, elbow bend, and cuff junction
+        const vert = ctx.createLinearGradient(0, y, 0, y + h);
+        vert.addColorStop(0, 'rgba(0,0,0,0.18)');
+        vert.addColorStop(0.14, 'rgba(255,255,255,0.07)');
+        vert.addColorStop(0.44, 'rgba(0,0,0,0.03)');
+        vert.addColorStop(0.50, 'rgba(0,0,0,0.14)');
+        vert.addColorStop(0.56, 'rgba(255,255,255,0.05)');
+        vert.addColorStop(0.88, 'rgba(0,0,0,0.04)');
+        vert.addColorStop(1, 'rgba(0,0,0,0.28)');
+        ctx.fillStyle = vert;
+        ctx.fillRect(x, y, w, h);
+
+        // Inner underarm shading vs outer highlight
+        const cyl = ctx.createLinearGradient(x, 0, x + w, 0);
+        cyl.addColorStop(0, 'rgba(0,0,0,0.16)');
+        cyl.addColorStop(0.28, 'rgba(255,255,255,0.05)');
+        cyl.addColorStop(0.65, 'rgba(0,0,0,0.02)');
+        cyl.addColorStop(1, 'rgba(0,0,0,0.16)');
+        ctx.fillStyle = cyl;
+        ctx.fillRect(x, y, w, h);
+
+        // Double-needle stitch near cuff
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x + 8, y + h - 14);
+        ctx.lineTo(x + w - 8, y + h - 14);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        // Fine realistic vertical rib knit channels (subtle tonal gauge, let normal map do the lighting)
+        for (let rx = x; rx < x + w; rx += 5) {
+          ctx.fillStyle = 'rgba(0,0,0,0.055)';
+          ctx.fillRect(rx, y - 6, 1.8, h + 12);
+          ctx.fillStyle = 'rgba(255,255,255,0.032)';
+          ctx.fillRect(rx + 2, y - 6, 1.2, h + 12);
+        }
+        // Soft top & bottom edge seam AO
+        const ribGrad = ctx.createLinearGradient(0, y, 0, y + h);
+        ribGrad.addColorStop(0, 'rgba(0,0,0,0.20)');
+        ribGrad.addColorStop(0.22, 'rgba(255,255,255,0.04)');
+        ribGrad.addColorStop(0.78, 'rgba(0,0,0,0.03)');
+        ribGrad.addColorStop(1, 'rgba(0,0,0,0.22)');
+        ctx.fillStyle = ribGrad;
+        ctx.fillRect(x, y, w, h);
+      }
+
+      ctx.restore();
+    }
+
+    // Create subtle high-res woven canvas pattern for atlas micro-texture
+    const weaveOverlayCanvas = document.createElement('canvas');
+    weaveOverlayCanvas.width = 96;
+    weaveOverlayCanvas.height = 96;
+    const woctx = weaveOverlayCanvas.getContext('2d');
+    woctx.clearRect(0, 0, 96, 96);
+    for (let wy = 0; wy < 96; wy += 3) {
+      for (let wx = 0; wx < 96; wx += 3) {
+        const twill = ((wx + wy) % 6 === 0);
+        const noise = (Math.sin(wx * 12.9898 + wy * 78.233) * 43758.5453) % 1;
+        const alpha = twill ? 0.24 : 0.08 + Math.abs(noise) * 0.14;
+        woctx.fillStyle = twill ? `rgba(0,0,0,${alpha})` : `rgba(255,255,255,${alpha * 0.45})`;
+        woctx.fillRect(wx, wy, 2, 2);
+      }
+    }
+    const weaveOverlayPattern = actx.createPattern(weaveOverlayCanvas, 'repeat');
+
+    function renderAtlas() {
+      // Base neutral fill so no black seam bleeding occurs on mipmaps
+      actx.fillStyle = state.colors.front || '#efe7d6';
+      actx.fillRect(0, 0, ATLAS_W, ATLAS_H);
+
+      PANELS.forEach((p) => {
+        // Fill generously beyond the panel box to eliminate UV seam bleed
+        const pad = 28;
+        actx.fillStyle = state.colors[p.id] || '#efe7d6';
+        actx.fillRect(p.x - pad, p.y - pad, p.w + pad * 2, p.h + pad * 2);
+
+        // Varsity striped cuffs pattern
+        if (p.id === 'cuffs' && state.stripedCuffs) {
+          const stripeH = p.h * 0.14;
+          actx.fillStyle = state.stripeColor || '#efe7d6';
+          actx.fillRect(p.x - pad, p.y + p.h * 0.24, p.w + pad * 2, stripeH);
+          actx.fillRect(p.x - pad, p.y + p.h * 0.58, p.w + pad * 2, stripeH);
+        }
+
+        const isRib = p.type === 'rib' || p.type === 'cuff';
+        // Draw base woven texture + soft AO before prints
+        drawFabricShadingAndSeams(actx, p, isRib);
+
+        // Draw user items clipped strictly inside the pattern piece
+        actx.save();
+        actx.beginPath();
+        actx.rect(p.x - 16, p.y - 16, p.w + 32, p.h + 32);
+        actx.clip();
+        state.items
+          .filter((it) => it.panelId === p.id)
+          .forEach((it) => drawItem(actx, it, p.x, p.y));
+
+        // Soft post-print shading so graphics sit *inside* fabric weave & folds
+        if (!isRib && weaveOverlayPattern) {
+          actx.globalCompositeOperation = 'multiply';
+          actx.globalAlpha = 0.08;
+          actx.fillStyle = weaveOverlayPattern;
+          actx.fillRect(p.x, p.y, p.w, p.h);
+          actx.globalCompositeOperation = 'source-over';
+        }
+        actx.restore();
+      });
+
+      if (garmentTexture) {
+        garmentTexture.needsUpdate = true;
+      }
+    }
+
+    // =========================================================================
+    // 5. VISIBLE 2D INTERACTIVE PATTERN EDITOR
+    // =========================================================================
+    const editorCanvas = document.getElementById('editorCanvas');
+    const ectx = editorCanvas.getContext('2d');
+    const stageEl = document.getElementById('canvasStage');
+    const statusEl = document.getElementById('stageStatus');
+
+    let viewTransform = { scale: 0.4, offsetX: 0, offsetY: 0 };
+
+    function fitView() {
+      const rect = stageEl.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      editorCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      editorCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ectx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const pad = 28;
+      const sx = (rect.width - pad * 2) / ATLAS_W;
+      const sy = (rect.height - pad * 2) / ATLAS_H;
+      viewTransform.scale = Math.min(sx, sy);
+      viewTransform.offsetX = (rect.width - ATLAS_W * viewTransform.scale) * 0.5;
+      viewTransform.offsetY = (rect.height - ATLAS_H * viewTransform.scale) * 0.5;
+      renderEditor();
+    }
+
+    function screenToAtlas(clientX, clientY) {
+      const rect = editorCanvas.getBoundingClientRect();
+      const lx = clientX - rect.left;
+      const ly = clientY - rect.top;
+      return {
+        x: (lx - viewTransform.offsetX) / viewTransform.scale,
+        y: (ly - viewTransform.offsetY) / viewTransform.scale,
+      };
+    }
+
+    function renderEditor() {
+      renderAtlas();
+      const rect = stageEl.getBoundingClientRect();
+      ectx.clearRect(0, 0, rect.width, rect.height);
+
+      ectx.save();
+      ectx.translate(viewTransform.offsetX, viewTransform.offsetY);
+      ectx.scale(viewTransform.scale, viewTransform.scale);
+
+      // Draw each sewing pattern piece
+      PANELS.forEach((p) => {
+        const isPanelSelected = state.selectedPanelId === p.id;
+
+        // Soft drop shadow under pattern piece
+        ectx.save();
+        ectx.shadowColor = 'rgba(0,0,0,0.48)';
+        ectx.shadowBlur = 24;
+        ectx.shadowOffsetY = 8;
+        tracePanelPath(ectx, p);
+        ectx.fillStyle = state.colors[p.id] || '#efe7d6';
+        ectx.fill();
+        ectx.restore();
+
+        // Clip contents to real sewing pattern shape
+        ectx.save();
+        tracePanelPath(ectx, p);
+        ectx.clip();
+
+        // Varsity striped cuffs preview on 2D pattern
+        if (p.id === 'cuffs' && state.stripedCuffs) {
+          const stripeH = p.h * 0.14;
+          ectx.fillStyle = state.stripeColor || '#efe7d6';
+          ectx.fillRect(p.x, p.y + p.h * 0.24, p.w, stripeH);
+          ectx.fillRect(p.x, p.y + p.h * 0.58, p.w, stripeH);
+        }
+
+        // Rib lines
+        if (p.type === 'rib' || p.type === 'cuff') {
+          ectx.strokeStyle = 'rgba(0,0,0,0.09)';
+          ectx.lineWidth = 2;
+          for (let rx = p.x; rx < p.x + p.w; rx += 10) {
+            ectx.beginPath();
+            ectx.moveTo(rx, p.y);
+            ectx.lineTo(rx, p.y + p.h);
+            ectx.stroke();
+          }
+        }
+
+        // Graphics belonging to this panel
+        state.items
+          .filter((it) => it.panelId === p.id)
+          .forEach((it) => drawItem(ectx, it, p.x, p.y));
+
+        // Dashed inner seam allowance guide
+        ectx.strokeStyle = 'rgba(0,0,0,0.16)';
+        ectx.lineWidth = 2;
+        ectx.setLineDash([10, 8]);
+        tracePanelPath(ectx, p);
+        ectx.stroke();
+        ectx.setLineDash([]);
+        ectx.restore();
+
+        // Outer border highlight
+        ectx.save();
+        tracePanelPath(ectx, p);
+        ectx.lineWidth = isPanelSelected ? 4.5 : 2;
+        ectx.strokeStyle = isPanelSelected ? '#e14d43' : 'rgba(255,255,255,0.22)';
+        ectx.stroke();
+        ectx.restore();
+
+        // Label below pattern piece
+        ectx.save();
+        ectx.fillStyle = isPanelSelected ? '#ff9c95' : '#9ca3af';
+        ectx.font = '600 24px Inter, sans-serif';
+        ectx.textAlign = 'center';
+        ectx.fillText(`${p.label}  (${p.cm} cm)`, p.x + p.w * 0.5, p.y + p.h + 36);
+        ectx.restore();
+      });
+
+      // Selection bounding box & transform handles
+      const selItem = state.items.find((it) => it.id === state.selectedItemId);
+      if (selItem) {
+        const panel = PANELS.find((p) => p.id === selItem.panelId);
+        if (panel) {
+          const box = measureItemBox(selItem, ectx);
+          const cx = panel.x + selItem.x;
+          const cy = panel.y + selItem.y;
+          const rad = ((selItem.rotation || 0) * Math.PI) / 180;
+
+          ectx.save();
+          ectx.translate(cx, cy);
+          ectx.rotate(rad);
+
+          // Box outline
+          ectx.strokeStyle = '#38bdf8';
+          ectx.lineWidth = 3;
+          ectx.setLineDash([8, 6]);
+          ectx.strokeRect(-box.w * 0.5, -box.h * 0.5, box.w, box.h);
+          ectx.setLineDash([]);
+
+          // Corner resize handles
+          const corners = [
+            [-box.w * 0.5, -box.h * 0.5],
+            [box.w * 0.5, -box.h * 0.5],
+            [box.w * 0.5, box.h * 0.5],
+            [-box.w * 0.5, box.h * 0.5],
+          ];
+          const hr = 11 / Math.max(0.45, Math.min(1, viewTransform.scale * 2));
+          corners.forEach(([hx, hy]) => {
+            ectx.fillStyle = '#0f172a';
+            ectx.strokeStyle = '#38bdf8';
+            ectx.lineWidth = 3;
+            ectx.fillRect(hx - hr, hy - hr, hr * 2, hr * 2);
+            ectx.strokeRect(hx - hr, hy - hr, hr * 2, hr * 2);
+          });
+
+          // Rotation handle above top edge
+          const rotDist = -box.h * 0.5 - 38;
+          ectx.beginPath();
+          ectx.moveTo(0, -box.h * 0.5);
+          ectx.lineTo(0, rotDist);
+          ectx.strokeStyle = '#38bdf8';
+          ectx.lineWidth = 2.5;
+          ectx.stroke();
+
+          ectx.beginPath();
+          ectx.arc(0, rotDist, hr * 1.15, 0, Math.PI * 2);
+          ectx.fillStyle = '#38bdf8';
+          ectx.fill();
+
+          // Live dimension badge
+          const unitMul = state.unit === 'in' ? 1 / 2.54 : 1;
+          const dw = ((box.w / PX_PER_CM) * unitMul).toFixed(1);
+          const dh = ((box.h / PX_PER_CM) * unitMul).toFixed(1);
+          const label = `${dw} × ${dh} ${state.unit}`;
+          ectx.font = '600 20px Inter, sans-serif';
+          const tw = ectx.measureText(label).width + 18;
+          ectx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ectx.beginPath();
+          ectx.roundRect(-tw * 0.5, box.h * 0.5 + 14, tw, 30, 8);
+          ectx.fill();
+          ectx.fillStyle = '#e0f2fe';
+          ectx.textAlign = 'center';
+          ectx.textBaseline = 'middle';
+          ectx.fillText(label, 0, box.h * 0.5 + 29);
+
+          ectx.restore();
+        }
+      }
+
+      ectx.restore();
+    }
+
+    // =========================================================================
+    // 6. POINTER INTERACTION (DRAG, RESIZE, ROTATE, SELECT)
+    // =========================================================================
+    let dragState = null;
+
+    function toItemLocal(item, panel, ax, ay) {
+      const dx = ax - (panel.x + item.x);
+      const dy = ay - (panel.y + item.y);
+      const rad = -((item.rotation || 0) * Math.PI) / 180;
+      return {
+        lx: dx * Math.cos(rad) - dy * Math.sin(rad),
+        ly: dx * Math.sin(rad) + dy * Math.cos(rad),
+      };
+    }
+
+    function hitTestHandle(item, panel, ax, ay) {
+      const box = measureItemBox(item, ectx);
+      const { lx, ly } = toItemLocal(item, panel, ax, ay);
+      const tol = 28;
+      // Rotate handle
+      if (Math.hypot(lx, ly - (-box.h * 0.5 - 38)) <= tol) return 'rotate';
+      // Resize corners
+      const corners = [
+        [-box.w * 0.5, -box.h * 0.5],
+        [box.w * 0.5, -box.h * 0.5],
+        [box.w * 0.5, box.h * 0.5],
+        [-box.w * 0.5, box.h * 0.5],
+      ];
+      for (const [cx, cy] of corners) {
+        if (Math.hypot(lx - cx, ly - cy) <= tol) return 'resize';
+      }
+      return null;
+    }
+
+    function hitTestItem(ax, ay) {
+      for (let i = state.items.length - 1; i >= 0; i--) {
+        const it = state.items[i];
+        const panel = PANELS.find((p) => p.id === it.panelId);
+        if (!panel) continue;
+        const box = measureItemBox(it, ectx);
+        const { lx, ly } = toItemLocal(it, panel, ax, ay);
+        if (Math.abs(lx) <= box.w * 0.5 + 10 && Math.abs(ly) <= box.h * 0.5 + 10) {
+          return it;
+        }
+      }
+      return null;
+    }
+
+    function hitTestPanel(ax, ay) {
+      for (const p of PANELS) {
+        if (ax >= p.x && ax <= p.x + p.w && ay >= p.y && ay <= p.y + p.h) {
+          return p;
+        }
+      }
+      return null;
+    }
+
+    editorCanvas.addEventListener('pointerdown', (e) => {
+      const pt = screenToAtlas(e.clientX, e.clientY);
+      closeShapePopover();
+
+      // 1. Check handles on currently selected item first
+      const selItem = state.items.find((it) => it.id === state.selectedItemId);
+      if (selItem) {
+        const panel = PANELS.find((p) => p.id === selItem.panelId);
+        const handle = hitTestHandle(selItem, panel, pt.x, pt.y);
+        if (handle) {
+          editorCanvas.setPointerCapture(e.pointerId);
+          const cx = panel.x + selItem.x;
+          const cy = panel.y + selItem.y;
+          dragState = {
+            mode: handle,
+            item: selItem,
+            panel,
+            startDist: Math.max(10, Math.hypot(pt.x - cx, pt.y - cy)),
+            startAngle: Math.atan2(pt.y - cy, pt.x - cx),
+            origRotation: selItem.rotation || 0,
+            origFontSize: selItem.fontSize || 48,
+            origW: selItem.w || 100,
+            origH: selItem.h || 100,
+          };
+          return;
+        }
+      }
+
+      // 2. Check clicking on any graphic/text element
+      const hitItem = hitTestItem(pt.x, pt.y);
+      if (hitItem) {
+        state.selectedItemId = hitItem.id;
+        state.selectedPanelId = hitItem.panelId;
+        const panel = PANELS.find((p) => p.id === hitItem.panelId);
+        editorCanvas.setPointerCapture(e.pointerId);
+        dragState = {
+          mode: 'move',
+          item: hitItem,
+          panel,
+          offsetX: pt.x - (panel.x + hitItem.x),
+          offsetY: pt.y - (panel.y + hitItem.y),
+        };
+        updateInspector();
+        renderEditor();
+        return;
+      }
+
+      // 3. Otherwise select the clicked pattern panel
+      const hitPanel = hitTestPanel(pt.x, pt.y);
+      if (hitPanel) {
+        state.selectedPanelId = hitPanel.id;
+        state.selectedItemId = null;
+        updateInspector();
+        renderEditor();
+      } else {
+        state.selectedItemId = null;
+        updateInspector();
+        renderEditor();
+      }
+    });
+
+    editorCanvas.addEventListener('pointermove', (e) => {
+      const pt = screenToAtlas(e.clientX, e.clientY);
+
+      if (!dragState) {
+        // Update cursor hint
+        const selItem = state.items.find((it) => it.id === state.selectedItemId);
+        let cursor = 'default';
+        if (selItem) {
+          const panel = PANELS.find((p) => p.id === selItem.panelId);
+          const h = hitTestHandle(selItem, panel, pt.x, pt.y);
+          if (h === 'rotate') cursor = 'grab';
+          else if (h === 'resize') cursor = 'nwse-resize';
+        }
+        if (cursor === 'default' && hitTestItem(pt.x, pt.y)) cursor = 'move';
+        else if (cursor === 'default' && hitTestPanel(pt.x, pt.y)) cursor = 'pointer';
+        editorCanvas.style.cursor = cursor;
+        return;
+      }
+
+      const { mode, item, panel } = dragState;
+      if (mode === 'move') {
+        item.x = Math.max(0, Math.min(panel.w, pt.x - dragState.offsetX - panel.x));
+        item.y = Math.max(0, Math.min(panel.h, pt.y - dragState.offsetY - panel.y));
+        statusEl.innerHTML = `<strong>${panel.label}</strong> · x:${Math.round(item.x)} y:${Math.round(item.y)}`;
+      } else if (mode === 'rotate') {
+        const cx = panel.x + item.x;
+        const cy = panel.y + item.y;
+        const ang = Math.atan2(pt.y - cy, pt.x - cx);
+        let deg = Math.round(dragState.origRotation + ((ang - dragState.startAngle) * 180) / Math.PI);
+        // Subtle snap near 0, 90, -90, 180
+        for (const s of [-180, -90, 0, 90, 180]) {
+          if (Math.abs(deg - s) < 4) deg = s;
+        }
+        item.rotation = deg;
+        statusEl.innerHTML = `Rotasi: <strong>${deg}°</strong>`;
+      } else if (mode === 'resize') {
+        const cx = panel.x + item.x;
+        const cy = panel.y + item.y;
+        const dist = Math.max(12, Math.hypot(pt.x - cx, pt.y - cy));
+        const ratio = dist / dragState.startDist;
+        if (item.kind === 'text') {
+          item.fontSize = Math.max(14, Math.min(180, Math.round(dragState.origFontSize * ratio)));
+        } else {
+          item.w = Math.max(24, Math.min(panel.w * 1.1, dragState.origW * ratio));
+          item.h = Math.max(24, Math.min(panel.h * 1.1, dragState.origH * ratio));
+        }
+      }
+
+      renderEditor();
+    });
+
+    editorCanvas.addEventListener('pointerup', () => {
+      if (dragState) {
+        dragState = null;
+        updateInspector();
+      }
+    });
+
+    // Keyboard delete shortcut
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedItemId) {
+        deleteSelectedItem();
+      } else if (e.key.toLowerCase() === 't') {
+        addTextItem();
+      }
+    });
+
+    // =========================================================================
+    // 7. INSPECTOR UI & ACTIONS
+    // =========================================================================
+    const inspector = document.getElementById('inspector');
+
+    function updateInspector() {
+      const selItem = state.items.find((it) => it.id === state.selectedItemId);
+      const panel = PANELS.find((p) => p.id === state.selectedPanelId) || PANELS[0];
+
+      if (!selItem) {
+        // Panel inspector
+        const color = state.colors[panel.id] || '#efe7d6';
+        statusEl.innerHTML = `Panel: <strong>${panel.label}</strong> (${panel.cm} cm)`;
+        inspector.innerHTML = `
+          <div class="insp-group">
+            <span class="insp-label">Panel Terpilih</span>
+            <div class="insp-row">
+              <strong style="font-size:13px;">${panel.label}</strong>
+            </div>
+          </div>
+          <div class="insp-divider"></div>
+          <div class="insp-group">
+            <span class="insp-label">Warna Kain</span>
+            <div class="insp-row">
+              ${SWATCHES.map((sw) => `<button class="swatch ${sw.toLowerCase() === color.toLowerCase() ? 'active' : ''}" data-panel-color="${sw}" style="background:${sw}" title="${sw}"></button>`).join('')}
+              <input type="color" id="panelColorPicker" value="${color}" title="Custom Color" />
+            </div>
+          </div>
+          ${panel.id === 'cuffs' ? `
+            <div class="insp-divider"></div>
+            <div class="insp-group">
+              <span class="insp-label">Gaya Manset</span>
+              <div class="insp-row">
+                <label class="toggle-check">
+                  <input type="checkbox" id="chkStripedCuffs" ${state.stripedCuffs ? 'checked' : ''} />
+                  Striped Cuffs
+                </label>
+                <input type="color" id="stripeColorPicker" value="${state.stripeColor}" title="Warna garis manset" />
+              </div>
+            </div>
+          ` : `
+            <div class="insp-divider"></div>
+            <div class="empty-hint">Klik <strong>T</strong> untuk tambah teks, atau icon gambar untuk upload logo ke panel ini.</div>
+          `}
+        `;
+
+        inspector.querySelectorAll('[data-panel-color]').forEach((btn) => {
+          btn.onclick = () => {
+            state.colors[panel.id] = btn.dataset.panelColor;
+            updateInspector();
+            renderEditor();
+          };
+        });
+        const picker = document.getElementById('panelColorPicker');
+        if (picker) {
+          picker.oninput = () => {
+            state.colors[panel.id] = picker.value;
+            renderEditor();
+          };
+        }
+        const chk = document.getElementById('chkStripedCuffs');
+        if (chk) {
+          chk.onchange = () => {
+            state.stripedCuffs = chk.checked;
+            renderEditor();
+          };
+        }
+        const sp = document.getElementById('stripeColorPicker');
+        if (sp) {
+          sp.oninput = () => {
+            state.stripeColor = sp.value;
+            renderEditor();
+          };
+        }
+        return;
+      }
+
+      // Element inspector
+      statusEl.innerHTML = `Elemen: <strong>${selItem.kind === 'text' ? `"${selItem.text}"` : selItem.kind}</strong> · di ${panel.label}`;
+      inspector.innerHTML = `
+        ${selItem.kind === 'text' ? `
+          <div class="insp-group">
+            <span class="insp-label">Teks</span>
+            <input type="text" id="inpText" value="${(selItem.text || '').replace(/"/g, '&quot;')}" style="width:140px;" />
+          </div>
+          <div class="insp-group">
+            <span class="insp-label">Font</span>
+            <select id="selFont">
+              ${FONTS.map((f) => `<option value="${f.value}" ${f.value === selItem.font ? 'selected' : ''}>${f.label}</option>`).join('')}
+            </select>
+          </div>
+        ` : ''}
+        ${selItem.kind !== 'image' && selItem.kind !== 'pizza' ? `
+          <div class="insp-group">
+            <span class="insp-label">Warna</span>
+            <div class="insp-row">
+              <input type="color" id="inpItemColor" value="${selItem.color || '#6b1d26'}" />
+            </div>
+          </div>
+        ` : ''}
+        <div class="insp-group">
+          <span class="insp-label">Ukuran</span>
+          <div class="insp-row">
+            <input type="range" id="rngSize" min="${selItem.kind === 'text' ? 14 : 24}" max="${selItem.kind === 'text' ? 160 : 520}" value="${selItem.kind === 'text' ? selItem.fontSize : Math.round(selItem.w)}" />
+            <span class="val-pill" id="valSize">${selItem.kind === 'text' ? selItem.fontSize : Math.round(selItem.w)}</span>
+          </div>
+        </div>
+        <div class="insp-group">
+          <span class="insp-label">Rotasi</span>
+          <div class="insp-row">
+            <input type="range" id="rngRot" min="-180" max="180" value="${selItem.rotation || 0}" />
+            <span class="val-pill" id="valRot">${selItem.rotation || 0}°</span>
+          </div>
+        </div>
+        <div class="insp-divider"></div>
+        <div class="insp-group">
+          <span class="insp-label">Layer</span>
+          <div class="insp-row">
+            <button class="btn sm" id="btnLayerUp" title="Bawa ke depan">↑ Depan</button>
+            <button class="btn sm" id="btnLayerDown" title="Kirim ke belakang">↓ Belakang</button>
+          </div>
+        </div>
+      `;
+
+      const inpText = document.getElementById('inpText');
+      if (inpText) {
+        inpText.oninput = () => {
+          selItem.text = inpText.value;
+          renderEditor();
+        };
+      }
+      const selFont = document.getElementById('selFont');
+      if (selFont) {
+        selFont.onchange = () => {
+          selItem.font = selFont.value;
+          renderEditor();
+        };
+      }
+      const inpColor = document.getElementById('inpItemColor');
+      if (inpColor) {
+        inpColor.oninput = () => {
+          selItem.color = inpColor.value;
+          renderEditor();
+        };
+      }
+      const rngSize = document.getElementById('rngSize');
+      const valSize = document.getElementById('valSize');
+      if (rngSize) {
+        rngSize.oninput = () => {
+          const v = Number(rngSize.value);
+          valSize.textContent = v;
+          if (selItem.kind === 'text') selItem.fontSize = v;
+          else {
+            const aspect = (selItem.h || 100) / Math.max(1, selItem.w || 100);
+            selItem.w = v;
+            selItem.h = v * aspect;
+          }
+          renderEditor();
+        };
+      }
+      const rngRot = document.getElementById('rngRot');
+      const valRot = document.getElementById('valRot');
+      if (rngRot) {
+        rngRot.oninput = () => {
+          const v = Number(rngRot.value);
+          selItem.rotation = v;
+          valRot.textContent = `${v}°`;
+          renderEditor();
+        };
+      }
+      document.getElementById('btnLayerUp').onclick = () => {
+        const idx = state.items.indexOf(selItem);
+        if (idx >= 0 && idx < state.items.length - 1) {
+          state.items.splice(idx, 1);
+          state.items.splice(idx + 1, 0, selItem);
+          renderEditor();
+        }
+      };
+      document.getElementById('btnLayerDown').onclick = () => {
+        const idx = state.items.indexOf(selItem);
+        if (idx > 0) {
+          state.items.splice(idx, 1);
+          state.items.splice(idx - 1, 0, selItem);
+          renderEditor();
+        }
+      };
+    }
+
+    function addTextItem() {
+      const panel = PANELS.find((p) => p.id === state.selectedPanelId) || PANELS[0];
+      const darkBg = isDark(state.colors[panel.id]);
+      const it = {
+        id: nextId(),
+        panelId: panel.id,
+        kind: 'text',
+        text: 'YOUR TEXT',
+        font: "'Oswald', Impact, sans-serif",
+        fontSize: panel.type === 'sleeve' ? 54 : 62,
+        x: panel.w * 0.5,
+        y: panel.h * 0.42,
+        rotation: 0,
+        color: darkBg ? '#efe7d6' : '#6b1d26',
+        opacity: 1,
+      };
+      state.items.push(it);
+      state.selectedItemId = it.id;
+      updateInspector();
+      renderEditor();
+    }
+
+    function addShapeItem(kind) {
+      const panel = PANELS.find((p) => p.id === state.selectedPanelId) || PANELS[0];
+      const it = {
+        id: nextId(),
+        panelId: panel.id,
+        kind,
+        x: panel.w * 0.5,
+        y: panel.h * 0.45,
+        w: kind === 'rect' ? panel.w * 0.65 : 130,
+        h: kind === 'rect' ? 32 : 130,
+        rotation: 0,
+        color: '#e14d43',
+        opacity: 1,
+      };
+      state.items.push(it);
+      state.selectedItemId = it.id;
+      closeShapePopover();
+      updateInspector();
+      renderEditor();
+    }
+
+    function duplicateSelectedItem() {
+      const sel = state.items.find((it) => it.id === state.selectedItemId);
+      if (!sel) return;
+      const copy = { ...sel, id: nextId(), x: sel.x + 28, y: sel.y + 28 };
+      state.items.push(copy);
+      state.selectedItemId = copy.id;
+      updateInspector();
+      renderEditor();
+    }
+
+    function deleteSelectedItem() {
+      if (!state.selectedItemId) return;
+      state.items = state.items.filter((it) => it.id !== state.selectedItemId);
+      state.selectedItemId = null;
+      updateInspector();
+      renderEditor();
+    }
+
+    function isDark(hex = '#ffffff') {
+      const h = hex.replace('#', '');
+      const r = parseInt(h.slice(0, 2), 16) || 0;
+      const g = parseInt(h.slice(2, 4), 16) || 0;
+      const b = parseInt(h.slice(4, 6), 16) || 0;
+      return r * 0.299 + g * 0.587 + b * 0.114 < 128;
+    }
+
+    const shapePopover = document.getElementById('shapePopover');
+    const closeShapePopover = () => shapePopover.classList.remove('open');
+
+    document.getElementById('btnAddText').onclick = addTextItem;
+    document.getElementById('btnAddImage').onclick = () => document.getElementById('fileUpload').click();
+    document.getElementById('btnShapeMenu').onclick = (e) => {
+      e.stopPropagation();
+      shapePopover.classList.toggle('open');
+    };
+    shapePopover.querySelectorAll('[data-shape]').forEach((b) => {
+      b.onclick = () => addShapeItem(b.dataset.shape);
+    });
+    document.addEventListener('click', (e) => {
+      if (!shapePopover.contains(e.target) && e.target.id !== 'btnShapeMenu') closeShapePopover();
+    });
+
+    document.getElementById('fileUpload').onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const src = ev.target.result;
+        const img = new Image();
+        img.onload = () => {
+          imageCache.set(src, img);
+          const panel = PANELS.find((p) => p.id === state.selectedPanelId) || PANELS[0];
+          const maxW = panel.w * 0.55;
+          const aspect = img.naturalHeight / Math.max(1, img.naturalWidth);
+          const w = Math.min(maxW, 240);
+          const it = {
+            id: nextId(),
+            panelId: panel.id,
+            kind: 'image',
+            src,
+            x: panel.w * 0.5,
+            y: panel.h * 0.42,
+            w,
+            h: w * aspect,
+            rotation: 0,
+            opacity: 1,
+          };
+          state.items.push(it);
+          state.selectedItemId = it.id;
+          updateInspector();
+          renderEditor();
+        };
+        img.src = src;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    };
+
+    document.getElementById('btnDuplicate').onclick = duplicateSelectedItem;
+    document.getElementById('btnDelete').onclick = deleteSelectedItem;
+    document.getElementById('btnUnitToggle').onclick = (e) => {
+      state.unit = state.unit === 'cm' ? 'in' : 'cm';
+      e.target.textContent = state.unit;
+      renderEditor();
+    };
+
+    // Garment Size Selector (updates real cm labels & subtle 3D fit)
+    const sizeSelect = document.getElementById('selGarmentSize');
+    if (sizeSelect) {
+      sizeSelect.onchange = () => {
+        const sz = sizeSelect.value;
+        const spec = SIZE_SPECS[sz] || SIZE_SPECS.L;
+        state.garmentSize = sz;
+        PANELS.forEach((p) => {
+          if (p.id === 'front') p.cm = spec.front;
+          else if (p.id === 'back') p.cm = spec.back;
+          else if (p.id === 'sleeveLeft' || p.id === 'sleeveRight') p.cm = spec.sleeve;
+          else if (p.id === 'neck') p.cm = spec.neck;
+          else if (p.id === 'cuffs') p.cm = spec.cuff;
+          else if (p.id === 'hem') p.cm = spec.hem;
+        });
+        if (garmentGroup) {
+          garmentGroup.scale.set(spec.scaleX, spec.scaleY, 1 + (spec.scaleX - 1) * 0.5);
+        }
+        updateInspector();
+        renderEditor();
+      };
+    }
+
+    // Presets
+    const presetBtns = [
+      { id: 'presetDomenica', fn: makeDomenicaPreset },
+      { id: 'presetBlank', fn: makeBlankPreset },
+      { id: 'presetMidnight', fn: makeMidnightPreset },
+    ];
+    presetBtns.forEach(({ id, fn }) => {
+      document.getElementById(id).onclick = () => {
+        presetBtns.forEach((b) => document.getElementById(b.id).classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        fn();
+        updateInspector();
+        renderEditor();
+      };
+    });
+
+    // Exports
+    document.getElementById('btnExportPattern').onclick = () => {
+      renderAtlas();
+      const a = document.createElement('a');
+      a.download = 'garment-pattern-2d.png';
+      a.href = atlasCanvas.toDataURL('image/png');
+      a.click();
+    };
+
+    // =========================================================================
+    // 8. THREE.JS 3D PROCEDURAL LONG-SLEEVE GARMENT MOCKUP
+    // =========================================================================
+    let garmentTexture = null;
+    let renderer3d = null;
+    let camera3d = null;
+    let controls3d = null;
+    let garmentGroup = null;
+    let autoRotate = false;
+    let targetCamPos = null;
+
+    async function init3D() {
+      const canvas3d = document.getElementById('viewer3d');
+      try {
+        const THREE = await import('three');
+        const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+        const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+        const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+
+        renderer3d = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, alpha: true, preserveDrawingBuffer: true });
+        renderer3d.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer3d.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer3d.toneMappingExposure = 1.04;
+
+        const scene = new THREE.Scene();
+
+        // Soft studio environment reflections for natural fabric sheen
+        const pmrem = new THREE.PMREMGenerator(renderer3d);
+        const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        scene.environment = envTex;
+        scene.environmentIntensity = 0.42;
+
+        camera3d = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+        // Start showing the Back view framed cleanly with full sleeves & cuffs visible
+        camera3d.position.set(0.22, 0.14, -6.5);
+
+        controls3d = new OrbitControls(camera3d, canvas3d);
+        controls3d.enableDamping = true;
+        controls3d.dampingFactor = 0.06;
+        controls3d.enablePan = false;
+        controls3d.minDistance = 2.2;
+        controls3d.maxDistance = 8.0;
+        controls3d.target.set(0, -0.04, 0);
+        controls3d.addEventListener('start', () => {
+          targetCamPos = null;
+        });
+
+        // Studio three-point lighting + warm soft fill
+        const hemi = new THREE.HemisphereLight('#fff8ef', '#2d1c20', 0.95);
+        scene.add(hemi);
+
+        const keyLight = new THREE.DirectionalLight('#fff5e6', 1.85);
+        keyLight.position.set(3.4, 4.4, 3.8);
+        scene.add(keyLight);
+
+        const backKey = new THREE.DirectionalLight('#ffeae4', 1.35);
+        backKey.position.set(-2.8, 3.2, -4.4);
+        scene.add(backKey);
+
+        const rimLight = new THREE.DirectionalLight('#d87b86', 0.95);
+        rimLight.position.set(3.8, 0.9, -2.1);
+        scene.add(rimLight);
+
+        // Live CanvasTexture bound directly to our 2D pattern atlas
+        garmentTexture = new THREE.CanvasTexture(atlasCanvas);
+        garmentTexture.flipY = false; // v=0 is TOP of atlasCanvas
+        garmentTexture.colorSpace = THREE.SRGBColorSpace;
+        garmentTexture.anisotropy = Math.min(8, renderer3d.capabilities.getMaxAnisotropy());
+
+        // Helper: Convert grayscale height canvas into a tangent-space normal map
+        function buildNormalMapFromHeight(heightData, size, strength) {
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = size;
+          outCanvas.height = size;
+          const octx = outCanvas.getContext('2d');
+          const img = octx.createImageData(size, size);
+          const sample = (x, y) => {
+            const wx = ((x % size) + size) % size;
+            const wy = ((y % size) + size) % size;
+            return heightData[wy * size + wx];
+          };
+          for (let y = 0; y < size; y++) {
+            for (let x = 0; x < size; x++) {
+              const dx = (sample(x + 1, y) - sample(x - 1, y)) * strength;
+              const dy = (sample(x, y + 1) - sample(x, y - 1)) * strength;
+              const dz = 1.0;
+              const len = Math.hypot(dx, dy, dz);
+              const idx = (y * size + x) * 4;
+              img.data[idx] = Math.round(((-dx / len) * 0.5 + 0.5) * 255);
+              img.data[idx + 1] = Math.round(((-dy / len) * 0.5 + 0.5) * 255);
+              img.data[idx + 2] = Math.round(((dz / len) * 0.5 + 0.5) * 255);
+              img.data[idx + 3] = 255;
+            }
+          }
+          octx.putImageData(img, 0, 0);
+          return outCanvas;
+        }
+
+        // Generate high-detail heavyweight cotton twill / fleece PBR maps
+        const fSize = 256;
+        const fHeight = new Float32Array(fSize * fSize);
+        const roughCanvas = document.createElement('canvas');
+        roughCanvas.width = fSize;
+        roughCanvas.height = fSize;
+        const rctx = roughCanvas.getContext('2d');
+        const rImg = rctx.createImageData(fSize, fSize);
+
+        for (let y = 0; y < fSize; y++) {
+          for (let x = 0; x < fSize; x++) {
+            // Diagonal twill knit weave + horizontal yarn cross
+            const twill = Math.sin(((x + y * 1.15) / 3.8) * Math.PI * 2) * 0.34;
+            const warp = Math.sin((x / 2.6) * Math.PI * 2) * 0.22;
+            const weft = Math.sin((y / 3.2) * Math.PI * 2) * 0.18;
+            // Deterministic micro slub / cotton fiber fuzz
+            const h1 = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+            const grain = (h1 - Math.floor(h1) - 0.5) * 0.32;
+            const slub = Math.sin(x * 0.08 + Math.sin(y * 0.13) * 2.5) * 0.12;
+            const val = 0.5 + (twill + warp + weft + grain + slub) * 0.45;
+            fHeight[y * fSize + x] = val;
+
+            // Roughness: yarn crests slightly softer/smoother (0.82), valleys rougher (0.97)
+            const rVal = Math.max(198, Math.min(250, Math.round(244 - (val - 0.3) * 60)));
+            const idx = (y * fSize + x) * 4;
+            rImg.data[idx] = rVal;
+            rImg.data[idx + 1] = rVal;
+            rImg.data[idx + 2] = rVal;
+            rImg.data[idx + 3] = 255;
+          }
+        }
+        rctx.putImageData(rImg, 0, 0);
+
+        const fabricNormalTex = new THREE.CanvasTexture(buildNormalMapFromHeight(fHeight, fSize, 2.2));
+        fabricNormalTex.wrapS = fabricNormalTex.wrapT = THREE.RepeatWrapping;
+        fabricNormalTex.repeat.set(9, 9);
+
+        const fabricRoughTex = new THREE.CanvasTexture(roughCanvas);
+        fabricRoughTex.wrapS = fabricRoughTex.wrapT = THREE.RepeatWrapping;
+        fabricRoughTex.repeat.set(9, 9);
+
+        // Separate fine vertical knit normal map for collar, cuffs & bottom hem
+        const ribSize = 128;
+        const ribHeight = new Float32Array(ribSize * ribSize);
+        for (let y = 0; y < ribSize; y++) {
+          for (let x = 0; x < ribSize; x++) {
+            const ridge = Math.sin((x / 5.33) * Math.PI * 2) * 0.58;
+            const loop = Math.sin((y / 3.2) * Math.PI * 2) * 0.14;
+            const h1 = Math.sin(x * 19.1 + y * 57.7) * 19372.1;
+            const fuzz = (h1 - Math.floor(h1) - 0.5) * 0.12;
+            ribHeight[y * ribSize + x] = 0.5 + (ridge + loop + fuzz) * 0.5;
+          }
+        }
+        const ribNormalTex = new THREE.CanvasTexture(buildNormalMapFromHeight(ribHeight, ribSize, 2.4));
+        ribNormalTex.wrapS = ribNormalTex.wrapT = THREE.RepeatWrapping;
+        ribNormalTex.repeat.set(18, 2.5);
+
+        // Physically based smooth matte cotton material with soft velvety sheen!
+        const fabricMat = new THREE.MeshPhysicalMaterial({
+          map: garmentTexture,
+          normalMap: fabricNormalTex,
+          normalScale: new THREE.Vector2(0.18, 0.18),
+          roughnessMap: fabricRoughTex,
+          roughness: 1.0,
+          metalness: 0.0,
+          sheen: 0.62,
+          sheenRoughness: 0.68,
+          sheenColor: new THREE.Color('#f7f2ec'),
+          side: THREE.DoubleSide,
+        });
+
+        const ribMat = new THREE.MeshPhysicalMaterial({
+          map: garmentTexture,
+          normalMap: ribNormalTex,
+          normalScale: new THREE.Vector2(0.32, 0.32),
+          roughness: 0.95,
+          metalness: 0.0,
+          sheen: 0.68,
+          sheenRoughness: 0.72,
+          sheenColor: new THREE.Color('#f7f2ec'),
+          side: THREE.DoubleSide,
+        });
+
+        const innerMat = new THREE.MeshStandardMaterial({
+          color: '#1b1718',
+          roughness: 0.98,
+          side: THREE.DoubleSide,
+        });
+
+        // Helper to map local panel UV (0..1, 0..1) into global atlas coordinates
+        const uvMap = (panel, u, v) => [
+          (panel.x + u * panel.w) / ATLAS_W,
+          (panel.y + v * panel.h) / ATLAS_H,
+        ];
+
+        const pFront = PANELS.find((p) => p.id === 'front');
+        const pBack = PANELS.find((p) => p.id === 'back');
+        const pSL = PANELS.find((p) => p.id === 'sleeveLeft');
+        const pSR = PANELS.find((p) => p.id === 'sleeveRight');
+        const pNeck = PANELS.find((p) => p.id === 'neck');
+        const pCuffs = PANELS.find((p) => p.id === 'cuffs');
+        const pHem = PANELS.find((p) => p.id === 'hem');
+
+        // Build tailored curved half-torso surface (Front or Back)
+        function createTorsoHalf(isFront, panel) {
+          const segU = 48;
+          const segV = 56;
+          const positions = [];
+          const uvs = [];
+          const indices = [];
+
+          for (let iv = 0; iv <= segV; iv++) {
+            const v = iv / segV; // 0 = shoulder/top, 1 = bottom hem seam
+            const yBase = 1.04 - v * 2.04;
+
+            // Relaxed boxy-athletic silhouette with gentle blouse fullness above hem rib
+            const chestFlare = Math.exp(-Math.pow((v - 0.24) / 0.22, 2)) * 0.045;
+            const waistTaper = Math.exp(-Math.pow((v - 0.78) / 0.26, 2)) * 0.035;
+            const hemCinched = v > 0.88 ? Math.pow((v - 0.88) / 0.12, 1.5) * 0.04 : 0;
+            const rx = 0.665 + chestFlare - waistTaper - hemCinched;
+
+            // Realistic front/back torso depth (slightly fuller chest, flatter back, gently bloused bottom)
+            const depthBase = isFront ? 0.31 : 0.295;
+            const chestDepth = isFront ? Math.exp(-Math.pow((v - 0.28) / 0.26, 2)) * 0.065 : Math.exp(-Math.pow((v - 0.22) / 0.24, 2)) * 0.05;
+            const blouseDepth = Math.sin(v * Math.PI) * 0.042;
+            const rz = depthBase + chestDepth + blouseDepth - hemCinched * 0.65;
+
+            for (let iu = 0; iu <= segU; iu++) {
+              const u = iu / segU; // 0 = left edge when facing that side, 1 = right edge
+              const ang = isFront ? Math.PI * (1 - u) : Math.PI * u;
+              let x = Math.cos(ang) * rx;
+              let z = Math.sin(ang) * rz * (isFront ? 1 : -1);
+
+              // Asymmetric organic heavyweight fleece drape & underarm tension creases
+              const phaseShift = isFront ? 0.45 : 1.75;
+              const drape =
+                (Math.sin(u * Math.PI * 5.2 + phaseShift + v * 0.6) * 0.022 +
+                 Math.sin(u * Math.PI * 10.5 + v * 3.8 + phaseShift) * 0.008) *
+                Math.pow(v, 1.25) * Math.sin(u * Math.PI);
+              // Subtle diagonal tension fold radiating from armpit area down toward waist
+              const armpitL = Math.exp(-(Math.pow((u - 0.12) / 0.14, 2) + Math.pow((v - 0.34) / 0.18, 2))) * Math.sin((u - v * 0.7) * 28.0) * 0.011;
+              const armpitR = Math.exp(-(Math.pow((u - 0.88) / 0.14, 2) + Math.pow((v - 0.34) / 0.18, 2))) * Math.sin((u + v * 0.7) * 28.0) * 0.011;
+              // Soft blouse fold right above ribbed hem waistband
+              const hemGather = Math.exp(-Math.pow((v - 0.90) / 0.06, 2)) * (0.014 + Math.sin(u * Math.PI * 7.0) * 0.007) * Math.sin(u * Math.PI);
+              const totalFold = drape + armpitL + armpitR + hemGather;
+              z += isFront ? totalFold : -totalFold;
+
+              // Natural shoulder slope from neck outward
+              const distCenter = Math.abs(u - 0.5) * 2; // 0 at center, 1 at side
+              let y = yBase;
+              const shoulderDrop = 0.155 * Math.pow(distCenter, 1.65) * Math.max(0, 1 - v * 3.8);
+              y -= shoulderDrop;
+
+              // Smooth circular/U-shaped crewneck cutout (NO sharp V peak!)
+              const neckHalfSpan = 0.44;
+              if (distCenter < neckHalfSpan) {
+                const nt = distCenter / neckHalfSpan; // 0 center -> 1 collar edge
+                const smoothU = Math.sqrt(Math.max(0, 1 - nt * nt));
+                const neckFade = Math.pow(Math.max(0, 1 - v / 0.24), 1.35);
+                const maxDrop = isFront ? 0.165 : 0.055;
+                y -= maxDrop * smoothU * neckFade;
+                // Slightly tuck collar rim inward to meet the neck rib seamlessly
+                z *= 1 - 0.14 * smoothU * Math.pow(Math.max(0, 1 - v / 0.18), 2);
+              }
+
+              // Slightly curve shoulders backward/forward at top so front and back meet naturally
+              if (v < 0.12) {
+                const topRound = Math.pow(1 - v / 0.12, 1.8);
+                z *= 1 - 0.28 * topRound * (0.4 + 0.6 * distCenter);
+              }
+
+              positions.push(x, y, z);
+              const [au, av] = uvMap(panel, u, v);
+              uvs.push(au, av);
+            }
+          }
+
+          for (let iv = 0; iv < segV; iv++) {
+            for (let iu = 0; iu < segU; iu++) {
+              const a = iv * (segU + 1) + iu;
+              const b = a + 1;
+              const c = a + (segU + 1);
+              const d = c + 1;
+              indices.push(a, c, b, b, c, d);
+            }
+          }
+
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+          geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+          geo.setIndex(indices);
+          geo.computeVertexNormals();
+          return new THREE.Mesh(geo, fabricMat);
+        }
+
+        // Build tapered organic drop-shoulder sleeve curving naturally around torso
+        function createSleeve(side, panel, cuffPanel) {
+          const segU = 36;
+          const segV = 44;
+          const makeTube = (vStart, vEnd, rScale, targetPanel, useMat) => {
+            const positions = [];
+            const uvs = [];
+            const indices = [];
+
+            const curve = new THREE.CatmullRomCurve3([
+              new THREE.Vector3(side * 0.50, 0.72, -0.01),
+              new THREE.Vector3(side * 0.79, 0.56, 0.01),
+              new THREE.Vector3(side * 0.96, 0.06, 0.05),
+              new THREE.Vector3(side * 1.00, -0.48, 0.10),
+              new THREE.Vector3(side * 0.98, -0.92, 0.13),
+            ]);
+
+            for (let iv = 0; iv <= segV; iv++) {
+              const localV = iv / segV;
+              const t = vStart + (vEnd - vStart) * localV;
+              const center = curve.getPoint(t);
+              const tangent = curve.getTangent(t).normalize();
+
+              const upRef = new THREE.Vector3(0, 0, 1);
+              const normal = new THREE.Vector3().crossVectors(tangent, upRef).normalize();
+              const binormal = new THREE.Vector3().crossVectors(normal, tangent).normalize();
+
+              // Slightly fuller relaxed-fit sleeve tapering smoothly down into cinched cuff
+              const capRound = t < 0.08 ? Math.sin((t / 0.08) * (Math.PI / 2)) * 0.03 + 0.97 : 1.0;
+              const cuffBlouse = Math.exp(-Math.pow((t - 0.80) / 0.10, 2)) * 0.022;
+              const radius = ((0.275 * (1 - t * 0.53) + cuffBlouse) * capRound) * rScale;
+              const flatZ = 0.86;
+              // Realistic fabric bunching wrinkles near elbow & gathered just above wrist cuff
+              const elbowFold = Math.exp(-Math.pow((t - 0.46) / 0.12, 2)) * 0.016;
+              const forearmFold = Math.exp(-Math.pow((t - 0.66) / 0.09, 2)) * 0.010;
+              const cuffGather = Math.exp(-Math.pow((t - 0.83) / 0.075, 2)) * 0.022;
+
+              for (let iu = 0; iu <= segU; iu++) {
+                const u = iu / segU;
+                const theta = u * Math.PI * 2;
+                const wrinkle =
+                  (elbowFold * Math.sin(theta * 3 + t * 24.0)) +
+                  (forearmFold * Math.sin(theta * 2 - t * 20.0)) +
+                  (cuffGather * Math.sin(theta * 5 + t * 34.0));
+                const rLocal = radius + wrinkle;
+                const offset = new THREE.Vector3()
+                  .addScaledVector(normal, Math.cos(theta) * rLocal)
+                  .addScaledVector(binormal, Math.sin(theta) * rLocal * flatZ);
+                const pt = center.clone().add(offset);
+                positions.push(pt.x, pt.y, pt.z);
+
+                const [au, av] = uvMap(targetPanel, u, localV);
+                uvs.push(au, av);
+              }
+            }
+
+            for (let iv = 0; iv < segV; iv++) {
+              for (let iu = 0; iu < segU; iu++) {
+                const a = iv * (segU + 1) + iu;
+                const b = a + 1;
+                const c = a + (segU + 1);
+                const d = c + 1;
+                indices.push(a, b, c, b, d, c);
+              }
+            }
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+            geo.setIndex(indices);
+            geo.computeVertexNormals();
+            return new THREE.Mesh(geo, useMat || fabricMat);
+          };
+
+          const grp = new THREE.Group();
+          grp.add(makeTube(0.0, 0.885, 1.0, panel, fabricMat));
+          grp.add(makeTube(0.885, 1.0, 0.90, cuffPanel, ribMat));
+          return grp;
+        }
+
+        // Plush Rounded Ribbed Crewneck Collar Band — mathematically matched flush to torso neckline
+        function createNeckRib(panel) {
+          const segU = 64;
+          const segV = 14;
+          const positions = [];
+          const uvs = [];
+          const indices = [];
+
+          for (let iv = 0; iv <= segV; iv++) {
+            const v = iv / segV; // 0 = inner lip, 0.5 = top crest, 1 = outer stitched base
+            const tubeAng = v * Math.PI * 1.2;
+            const thickness = 0.048;
+            for (let iu = 0; iu <= segU; iu++) {
+              const u = iu / segU;
+              const ang = u * Math.PI * 2;
+              const cosA = Math.cos(ang);
+              const sinA = Math.sin(ang);
+
+              // Exact match to torso neckline edge: rx ≈ 0.425, rz ≈ 0.215
+              const rxBase = 0.425;
+              const rzBase = sinA >= 0 ? 0.218 : 0.202;
+              // Match torso front/back U-shaped scoop depth
+              const frontDip = sinA > 0 ? Math.pow(sinA, 1.35) * 0.165 : Math.pow(-sinA, 1.35) * 0.055;
+              const rOff = Math.sin(tubeAng) * thickness * 0.72;
+              const yOff = Math.cos(tubeAng) * thickness * 0.85 - 0.012;
+
+              const x = cosA * (rxBase + rOff);
+              const z = sinA * (rzBase + rOff);
+              const y = 1.005 - frontDip + yOff;
+              positions.push(x, y, z);
+              const [au, av] = uvMap(panel, u, v);
+              uvs.push(au, av);
+            }
+          }
+
+          for (let iv = 0; iv < segV; iv++) {
+            for (let iu = 0; iu < segU; iu++) {
+              const a = iv * (segU + 1) + iu;
+              const b = a + 1;
+              const c = a + (segU + 1);
+              const d = c + 1;
+              indices.push(a, c, b, b, c, d);
+            }
+          }
+
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+          geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+          geo.setIndex(indices);
+          geo.computeVertexNormals();
+          return new THREE.Mesh(geo, ribMat);
+        }
+
+        // Bottom Hem Rib Waistband (cinched slightly inward for realistic sweatshirt drape)
+        function createHemRib(panel) {
+          const segU = 64;
+          const segV = 10;
+          const positions = [];
+          const uvs = [];
+          const indices = [];
+
+          for (let iv = 0; iv <= segV; iv++) {
+            const v = iv / segV;
+            const y = -0.985 - v * 0.145;
+            const cinch = 1 - v * 0.032;
+            const rx = 0.625 * cinch;
+            const rz = 0.295 * cinch;
+            for (let iu = 0; iu <= segU; iu++) {
+              const u = iu / segU;
+              const ang = u * Math.PI * 2;
+              positions.push(Math.cos(ang) * rx, y, Math.sin(ang) * rz);
+              const [au, av] = uvMap(panel, u, v);
+              uvs.push(au, av);
+            }
+          }
+
+          for (let iv = 0; iv < segV; iv++) {
+            for (let iu = 0; iu < segU; iu++) {
+              const a = iv * (segU + 1) + iu;
+              const b = a + 1;
+              const c = a + (segU + 1);
+              const d = c + 1;
+              indices.push(a, c, b, b, c, d);
+            }
+          }
+
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+          geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+          geo.setIndex(indices);
+          geo.computeVertexNormals();
+          return new THREE.Mesh(geo, ribMat);
+        }
+
+        garmentGroup = new THREE.Group();
+        const builtinGarment = new THREE.Group();
+        builtinGarment.add(createTorsoHalf(true, pFront));
+        builtinGarment.add(createTorsoHalf(false, pBack));
+        builtinGarment.add(createSleeve(1, pSL, pCuffs));
+        builtinGarment.add(createSleeve(-1, pSR, pCuffs));
+        builtinGarment.add(createNeckRib(pNeck));
+        builtinGarment.add(createHemRib(pHem));
+
+        // Dark interior cap sized flush to the new collar opening
+        const innerNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.42, 0.20, 32, 1, true), innerMat);
+        innerNeck.position.set(0, 0.89, 0);
+        innerNeck.scale.set(1, 1, 0.52);
+        builtinGarment.add(innerNeck);
+
+        garmentGroup.add(builtinGarment);
+        scene.add(garmentGroup);
+
+        // ---------------------------------------------------------------------
+        // GLB / GLTF Custom Photorealistic Garment Loader
+        // ---------------------------------------------------------------------
+        const gltfLoader = new GLTFLoader();
+        let customGlbRoot = null;
+        let customGlbMeshes = [];
+        const origMaterials = new WeakMap();
+
+        const glbChip = document.getElementById('glbChip');
+        const glbFileName = document.getElementById('glbFileName');
+        const glbMeshTarget = document.getElementById('glbMeshTarget');
+        const dropOverlay = document.getElementById('dropOverlay');
+        const viewerPane = document.getElementById('viewerPane');
+
+        function applyTextureTarget(targetValue) {
+          customGlbMeshes.forEach((mesh, idx) => {
+            const match = targetValue === '__all__' || targetValue === String(idx);
+            if (match) {
+              // Clone original PBR material (keeping baked normal/AO maps!) and swap live color map
+              const orig = origMaterials.get(mesh);
+              if (orig && orig.isMeshStandardMaterial) {
+                const mat = orig.clone();
+                mat.map = garmentTexture;
+                mat.color.set('#ffffff');
+                mat.needsUpdate = true;
+                mesh.material = mat;
+              } else {
+                mesh.material = fabricMat;
+              }
+            } else if (origMaterials.has(mesh)) {
+              mesh.material = origMaterials.get(mesh);
+            }
+          });
+        }
+
+        function resetToBuiltinModel() {
+          if (customGlbRoot) {
+            garmentGroup.remove(customGlbRoot);
+            customGlbRoot = null;
+            customGlbMeshes = [];
+          }
+          builtinGarment.visible = true;
+          glbChip.classList.remove('show');
+          garmentGroup.rotation.set(0, 0, 0);
+        }
+
+        function loadGLBFile(file) {
+          if (!file) return;
+          const url = URL.createObjectURL(file);
+          gltfLoader.load(
+            url,
+            (gltf) => {
+              URL.revokeObjectURL(url);
+              if (customGlbRoot) garmentGroup.remove(customGlbRoot);
+
+              const root = gltf.scene;
+              // Auto-normalize scale & center to match our studio camera
+              const box = new THREE.Box3().setFromObject(root);
+              const size = box.getSize(new THREE.Vector3());
+              const center = box.getCenter(new THREE.Vector3());
+              const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+              const scale = 2.35 / maxDim;
+              root.scale.setScalar(scale);
+              root.position.sub(center.multiplyScalar(scale));
+
+              // Collect meshes & preserve original baked normal/roughness/AO maps
+              customGlbMeshes = [];
+              glbMeshTarget.innerHTML = '<option value="__all__">Semua Mesh</option>';
+              root.traverse((obj) => {
+                if (obj.isMesh) {
+                  obj.castShadow = true;
+                  obj.receiveShadow = true;
+                  origMaterials.set(obj, Array.isArray(obj.material) ? obj.material[0] : obj.material);
+                  const idx = customGlbMeshes.length;
+                  customGlbMeshes.push(obj);
+                  const opt = document.createElement('option');
+                  opt.value = String(idx);
+                  opt.textContent = obj.name || `Mesh ${idx + 1}`;
+                  glbMeshTarget.appendChild(opt);
+                }
+              });
+
+              customGlbRoot = root;
+              builtinGarment.visible = false;
+              garmentGroup.add(root);
+              garmentGroup.rotation.set(0, 0, 0);
+
+              applyTextureTarget('__all__');
+              glbFileName.textContent = file.name.length > 18 ? file.name.slice(0, 15) + '…' : file.name;
+              glbChip.classList.add('show');
+              targetCamPos = camPresets.front.clone();
+              document.querySelectorAll('[data-cam]').forEach((b) => {
+                b.classList.toggle('active', b.dataset.cam === 'front');
+              });
+            },
+            undefined,
+            (err) => {
+              URL.revokeObjectURL(url);
+              console.error('Failed to load GLB:', err);
+              alert('Gagal memuat file .GLB / .GLTF. Pastikan file valid.');
+            }
+          );
+        }
+
+        document.getElementById('btnLoadGLB').onclick = () => document.getElementById('glbUpload').click();
+        document.getElementById('glbUpload').onchange = (e) => {
+          loadGLBFile(e.target.files?.[0]);
+          e.target.value = '';
+        };
+        glbMeshTarget.onchange = () => applyTextureTarget(glbMeshTarget.value);
+        document.getElementById('btnResetModel').onclick = resetToBuiltinModel;
+
+        // Drag & drop .glb directly onto 3D viewport
+        ['dragenter', 'dragover'].forEach((evt) => {
+          viewerPane.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dropOverlay.classList.add('show');
+          });
+        });
+        ['dragleave', 'drop'].forEach((evt) => {
+          viewerPane.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dropOverlay.classList.remove('show');
+          });
+        });
+        viewerPane.addEventListener('drop', (e) => {
+          const file = e.dataTransfer?.files?.[0];
+          if (file && /\.(glb|gltf)$/i.test(file.name)) {
+            loadGLBFile(file);
+          }
+        });
+
+        // Studio Light / Dark toggle
+        document.getElementById('btnStudioTheme').onclick = (e) => {
+          const isLight = viewerPane.classList.toggle('studio-light');
+          e.target.classList.toggle('active', isLight);
+          scene.environmentIntensity = isLight ? 0.52 : 0.42;
+        };
+
+        // Resize observer for 3D viewer
+        function resize3D() {
+          const parent = canvas3d.parentElement;
+          const w = parent.clientWidth;
+          const h = parent.clientHeight;
+          renderer3d.setSize(w, h, false);
+          camera3d.aspect = w / Math.max(1, h);
+          camera3d.updateProjectionMatrix();
+        }
+        new ResizeObserver(resize3D).observe(canvas3d.parentElement);
+        resize3D();
+
+        // Camera presets (framed with extra margin so full sleeves & cuffs stay visible)
+        const camPresets = {
+          front: new THREE.Vector3(0.0, 0.10, 6.5),
+          back: new THREE.Vector3(0.18, 0.14, -6.5),
+          left: new THREE.Vector3(5.8, 0.10, 0.4),
+          right: new THREE.Vector3(-5.8, 0.10, 0.4),
+        };
+
+        document.querySelectorAll('[data-cam]').forEach((btn) => {
+          btn.onclick = () => {
+            document.querySelectorAll('[data-cam]').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            targetCamPos = camPresets[btn.dataset.cam].clone();
+          };
+        });
+
+        document.getElementById('btnAutoRotate').onclick = (e) => {
+          autoRotate = !autoRotate;
+          e.target.classList.toggle('active', autoRotate);
+        };
+
+        document.getElementById('btnExport3D').onclick = () => {
+          renderer3d.render(scene, camera3d);
+          const a = document.createElement('a');
+          a.download = 'garment-mockup-3d.png';
+          a.href = canvas3d.toDataURL('image/png');
+          a.click();
+        };
+
+        // Animation loop
+        const clock = new THREE.Clock();
+        function animate() {
+          requestAnimationFrame(animate);
+          const t = clock.getElapsedTime();
+          // Subtle floating life
+          garmentGroup.position.y = Math.sin(t * 1.1) * 0.025;
+          if (autoRotate && !targetCamPos) {
+            garmentGroup.rotation.y += 0.006;
+          }
+          if (targetCamPos) {
+            camera3d.position.lerp(targetCamPos, 0.08);
+            if (camera3d.position.distanceTo(targetCamPos) < 0.03) targetCamPos = null;
+          }
+          controls3d.update();
+          renderer3d.render(scene, camera3d);
+        }
+
+        garmentTexture.needsUpdate = true;
+        animate();
+      } catch (err) {
+        console.error('3D init failed:', err);
+        document.getElementById('offlineMsg').style.display = 'flex';
+      }
+    }
+
+    // =========================================================================
+    // 9. BOOTSTRAP
+    // =========================================================================
+    makeDomenicaPreset();
+    updateInspector();
+    new ResizeObserver(fitView).observe(stageEl);
+    fitView();
+    init3D();
+
+    // Re-render cleanly after Google Fonts load so Pacifico/Oswald appear sharp
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        renderEditor();
+      });
+    }
+  </script>
+</body>
+</html>
